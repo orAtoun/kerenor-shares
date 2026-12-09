@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>סמארט שוטר · הערכת שווי DCF — קרן אור</title>
+<meta property="og:type" content="website" />
+<meta property="og:title" content="סמארט שוטר · הערכת שווי DCF — קרן אור" />
+<meta property="og:description" content="שווי הוגן ₪16.4 מול מחיר שוק ₪16.30 (+0.4%) · שנה צמיחה, WACC ותזרים בסיס ובדוק תרחישים בלייב" />
+<meta name="description" content="שווי הוגן ₪16.4 מול מחיר שוק ₪16.30 (+0.4%) · שנה צמיחה, WACC ותזרים בסיס ובדוק תרחישים בלייב" />
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --sheet: #ffffff;
+    --ink: #16181d;
+    --ink-2: #3b4048;
+    --muted: #6b7280;
+    --rule: #e6e3dc;
+    --struct: #0f6b61;
+    --struct-mid: #4d9a90;
+    --struct-soft: #e6f3f1;
+    --good: #157a4f;
+    --good-bg: #e7f6ee;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1215;
+      --sheet: #171b20;
+      --ink: #f1f3f5;
+      --ink-2: #cfd5dd;
+      --muted: #939da8;
+      --rule: #282e36;
+      --struct: #38c6a6;
+      --struct-mid: #28937c;
+      --struct-soft: #152b27;
+      --good: #4ade80;
+      --good-bg: #122b1e;
+      --warn: #fbbf24;
+      --warn-bg: #2e2411;
+      --bad: #f87171;
+      --bad-bg: #2e1517;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Heebo", "Arial", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 14px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .brand strong { color: var(--struct); font-weight: 700; }
+  .card {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.neutral { background: var(--struct-soft); color: var(--struct); }
+  .hero-nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 480px) {
+    .hero-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stat-k { font-size: 12px; color: var(--muted); }
+  .stat-v {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 2px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-v.primary { color: var(--struct); }
+  .sec-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sec-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .reset-btn {
+    border: 1px solid var(--rule);
+    background: var(--sheet);
+    color: var(--struct);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: none;
+  }
+  .reset-btn.show { display: inline-block; }
+  .sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+  }
+  @media (max-width: 540px) {
+    .sliders { grid-template-columns: 1fr; }
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .ctrl-val {
+    font-weight: 700;
+    color: var(--struct);
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--struct);
+    cursor: pointer;
+    margin: 0;
+  }
+  .ctrl-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    direction: ltr;
+  }
+  .ggrid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    direction: ltr;
+  }
+  @media (max-width: 520px) {
+    .ggrid { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 12px; }
+  }
+  .gcol { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .gtrack { width: 100%; height: 42px; display: flex; align-items: flex-end; justify-content: center; }
+  .gbar {
+    width: 100%;
+    max-width: 28px;
+    border-radius: 4px 4px 0 0;
+    background: var(--struct-mid);
+    min-height: 3px;
+    transition: height .15s ease;
+  }
+  .gbar.neg { background: var(--warn); }
+  .gval { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gyr { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bridge-r {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .bridge-r:first-of-type { border-top: none; padding-top: 0; }
+  .bridge-r.tot {
+    font-weight: 700;
+    font-size: 15px;
+    border-top: 1.5px solid var(--ink-2);
+    padding-top: 11px;
+  }
+  .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ev-r {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+  }
+  .ev-r:first-of-type { border-top: none; padding-top: 0; }
+  .ev-link { color: var(--ink); text-decoration: none; line-height: 1.4; }
+  .ev-link:hover { color: var(--struct); text-decoration: underline; }
+  .ev-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--struct-soft);
+    color: var(--struct);
+    margin-inline-end: 6px;
+    white-space: nowrap;
+  }
+  .ev-date { font-size: 12px; color: var(--muted); flex: none; }
+  .foot {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand">
+    <span><strong>קרן אור</strong> · מחשבון DCF אינטראקטיבי</span>
+    <span id="as-of"></span>
+  </div>
+
+  <div class="card">
+    <div class="hero-top">
+      <div>
+        <h1>סמארט שוטר</h1>
+        <div class="sub">1237742 · ביטחוניות</div>
+      </div>
+      <span id="gap-pill" class="pill neutral">—</span>
+    </div>
+    <div class="hero-nums">
+      <div>
+        <div class="stat-k">שווי הוגן DCF למניה</div>
+        <div id="fv-val" class="stat-v primary">—</div>
+      </div>
+      <div>
+        <div class="stat-k">מחיר שוק</div>
+        <div id="px-val" class="stat-v">—</div>
+      </div>
+      <div>
+        <div class="stat-k">שווי פעילות (EV)</div>
+        <div id="ev-val" class="stat-v">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h">
+      <h2 class="sec-title">שנה הנחות ובדוק תרחישים בלייב</h2>
+      <button id="reset-btn" class="reset-btn" type="button">אפס לברירת המחדל</button>
+    </div>
+    <div class="sliders">
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span id="g1-lbl">צמיחה התחלתית</span>
+          <span id="g1-out" class="ctrl-val">—</span>
+        </div>
+        <input id="s-g1" type="range" min="-6" max="35" step="0.5" />
+        <div class="ctrl-hint"><span>-6%</span><span>+35%</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>צמיחה לטווח ארוך (g_term)</span>
+          <span id="gt-out" class="ctrl-val">—</span>
+        </div>
+        <input id="s-gt" type="range" min="0" max="4.5" step="0.25" />
+        <div class="ctrl-hint"><span>0%</span><span>4.5%</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>שיעור היוון (WACC)</span>
+          <span id="wacc-out" class="ctrl-val">—</span>
+        </div>
+        <input id="s-wacc" type="range" min="5.5" max="17" step="0.25" />
+        <div class="ctrl-hint"><span>5.5%</span><span>17%</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top">
+          <span>תזרים בסיס (מיליון ₪)</span>
+          <span id="base-out" class="ctrl-val">—</span>
+        </div>
+        <input id="s-base" type="range" step="0.5" />
+        <div class="ctrl-hint"><span id="base-min">—</span><span id="base-max">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h">
+      <h2 class="sec-title">מסלול הצמיחה (10 שנים)</h2>
+      <span id="path-sub" class="sub"></span>
+    </div>
+    <div id="ggrid" class="ggrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h">
+      <h2 class="sec-title">מהתזרים לשווי למניה (במיליוני ₪)</h2>
+    </div>
+    <div id="bridge"></div>
+  </div>
+
+  <div id="events-card" class="card" style="display:none">
+    <div class="sec-h">
+      <h2 id="events-title" class="sec-title">אירועים עסקיים מחוץ למודל</h2>
+    </div>
+    <div class="sub" style="margin:-6px 0 12px">דיווחים מיידיים מה-12 חודשים האחרונים שאינם מגולמים אוטומטית בהנחות הבסיס</div>
+    <div id="events-list"></div>
+  </div>
+
+  <div class="foot">
+    נוצר ע״י קרן אור · לצורך מידע וניתוח עצמאי בלבד, אינו מהווה ייעוץ השקעות
+  </div>
+</div>
+
+<script>
+const DATA = {"key": "2536", "name": "סמארט שוטר", "symbol": "1237742", "sector": "ביטחוניות", "price": 16.3, "price_date": "2026-12-08", "as_of": "2026-12-09", "first_year": 2027, "initial_per_share": 16.37, "defaults": {"base_fcf": 23.4, "stage1_growth": 0.19, "terminal_growth": 0.0275, "wacc": 0.08867514395699999, "net_debt": -261.102372, "minority_interest": 0.0, "minority_share": 0.0, "associates": 0.0, "shares": 52.074587, "stage1_years": 5, "fade_years": 5, "fade_all": true, "terminal_wc_release": 0.0, "revenue": 153.98286917842324, "wc_ratio": 0.388025973339567, "capex_ratio": 0.01920819184983638, "stub": 0.06297056810403832, "stub_span": 0.2546201232032854, "target_nopat_margin": null, "margin_fade_years": 5, "terminal_roic_fade": true}, "events": [{"id": 1785209, "date": "2026-11-30", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרות בחוזה לאספקת מערכות 3000 SMASH ללקוח ממשלתי באירופה בכ- 1.1 מ'$", "url": "https://maya.tase.co.il/reports/details/1785209"}, {"id": 1773173, "date": "2026-09-30", "category": "contract", "category_label": "חוזה / הזמנה", "title": "בחוזה מסגרת כספק יחיד עבור משרד המלחמה האמריקאי ל3 שנים בהיקף של עד 150מ$", "url": "https://maya.tase.co.il/reports/details/1773173"}, {"id": 1761509, "date": "2026-08-05", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרות בחוזה לאספקת מערכות 3000 SMASH ללקוח באסיה פאסיפיק בכ- 1.7 מ'$", "url": "https://maya.tase.co.il/reports/details/1761509"}, {"id": 1753304, "date": "2026-07-01", "category": "contract", "category_label": "חוזה / הזמנה", "title": "ממוש אופציות בחוזה לאספקת מערכותלחיל הנחתים האמריקאי(USMC)בהיקף של כ 2.4 מ'$", "url": "https://maya.tase.co.il/reports/details/1753304"}, {"id": 1749409, "date": "2026-06-16", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרות בחוזה לאספקת מערכות SMASH HOPPER למשרד הבטחון בישראל בהיקף כולל של כ5.8מ'ש", "url": "https://maya.tase.co.il/reports/details/1749409"}, {"id": 1747966, "date": "2026-06-09", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרה בחוזה לאספקת מע' לחיל הנחתים האמריקאי בהיקף של כ3.4 מ'$, כולל אופציה לרכש נוסף", "url": "https://maya.tase.co.il/reports/details/1747966"}, {"id": 1745756, "date": "2026-06-01", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרות בחוזה לאספקת מערכות עבור ה - NAVY US בהיקף 1.8מ'$", "url": "https://maya.tase.co.il/reports/details/1745756"}, {"id": 1742433, "date": "2026-05-20", "category": "contract", "category_label": "חוזה / הזמנה", "title": "התקשרות בחוזה לאספקת מערכות SMASH HOPPER ושירותים נלווים למשרד הבטחון הישראלי בכ- 6.7 מ'שח עם אופציות לרכש נוסף", "url": "https://maya.tase.co.il/reports/details/1742433"}]};
+const D = DATA.defaults;
+
+function exponent(inp, t) {
+  return inp.stub == null ? t : inp.stub + t - 0.5;
+}
+
+function growthPath(inp) {
+  const out = [];
+  if (inp.fade_all) {
+    const n = inp.stage1_years + inp.fade_years;
+    for (let k = 0; k < n; k++) {
+      out.push([k < inp.stage1_years ? 1 : 2, inp.stage1_growth + (inp.terminal_growth - inp.stage1_growth) * k / (n - 1)]);
+    }
+    return out;
+  }
+  for (let k = 0; k < inp.stage1_years; k++) out.push([1, inp.stage1_growth]);
+  for (let k = 1; k <= inp.fade_years; k++) {
+    out.push([2, inp.stage1_growth + (inp.terminal_growth - inp.stage1_growth) * k / inp.fade_years]);
+  }
+  return out;
+}
+
+function reinvestment(inp, dRev, isTerm) {
+  let wc = (inp.wc_ratio || 0) * dRev;
+  const capex = Math.max((inp.capex_ratio || 0) * dRev, 0);
+  if (dRev >= 0 || isTerm) wc = Math.max(wc, 0);
+  return wc + capex;
+}
+
+function runDcf(inp, wacc) {
+  if (wacc <= inp.terminal_growth + 0.0025) return null;
+  let nopat = inp.base_fcf;
+  let revenue = inp.revenue;
+  let release = inp.terminal_wc_release || 0;
+  const baseMargin = (inp.target_nopat_margin != null && revenue != null && revenue > 0) ? (inp.base_fcf / revenue) : null;
+  const rows = [];
+  let roicTerm = null;
+  let stage2Idx = 0;
+  const path = growthPath(inp);
+
+  for (let i = 0; i < path.length; i++) {
+    const t = i + 1;
+    const [stage, g] = path[i];
+    release *= (1 + g);
+    const dRev = revenue != null ? revenue * g : 0;
+    if (revenue != null) revenue *= (1 + g);
+    if (baseMargin != null && inp.target_nopat_margin != null && revenue != null) {
+      const alphaM = Math.min(t / Math.max(inp.margin_fade_years || 5, 1), 1);
+      const marginT = baseMargin + (inp.target_nopat_margin - baseMargin) * alphaM;
+      nopat = revenue * marginT;
+    } else {
+      nopat *= (1 + g);
+    }
+
+    if (inp.terminal_roic_fade && stage === 2 && roicTerm == null && revenue != null) {
+      const rExp = Math.max(inp.wc_ratio || 0, 0) + Math.max(inp.capex_ratio || 0, 0);
+      const mExit = revenue > 0 ? nopat / revenue : 0;
+      if (mExit > 0 && rExp > 0) {
+        const roicS1 = mExit / rExp;
+        roicTerm = Math.min(Math.max(roicS1, wacc), 1.5 * wacc);
+      } else if (mExit > 0) {
+        roicTerm = wacc;
+      }
+    }
+
+    let invest = 0;
+    if (revenue != null) {
+      const invS1 = reinvestment(inp, dRev, false);
+      if (inp.terminal_roic_fade && stage === 2 && roicTerm != null && g > 0 && nopat > 0) {
+        stage2Idx += 1;
+        const alphaR = Math.min(stage2Idx / Math.max(inp.fade_years, 1), 1);
+        const invTerm = nopat * (g / roicTerm);
+        invest = (1 - alphaR) * invS1 + alphaR * invTerm;
+      } else {
+        invest = invS1;
+      }
+    }
+    const fcf = nopat - invest;
+    const df = Math.pow(1 + wacc, -exponent(inp, t));
+    rows.push({ year: DATA.first_year + i, growth: g, fcf, pv: fcf * df });
+  }
+
+  const gt = inp.terminal_growth;
+  let termInvest = 0;
+  if (inp.terminal_roic_fade && roicTerm != null && gt > 0 && (nopat - release) > 0) {
+    termInvest = (nopat - release) * (1 + gt) * (gt / roicTerm);
+  } else {
+    termInvest = revenue == null ? 0 : reinvestment(inp, revenue * gt, true);
+  }
+  const termFlow = (nopat - release) * (1 + gt) - termInvest;
+  const tv = termFlow / (wacc - gt);
+  const pvTv = tv * Math.pow(1 + wacc, -exponent(inp, rows.length));
+
+  let pvStub = 0;
+  if (inp.stub != null && inp.stub_span > 0 && rows.length > 0) {
+    const y0 = rows[0].fcf / (1 + rows[0].growth);
+    const mid = inp.stub - inp.stub_span / 2;
+    pvStub = y0 * inp.stub_span * Math.pow(1 + wacc, -mid);
+  }
+  const pvExplicit = pvStub + rows.reduce((s, r) => s + r.pv, 0);
+  const ev = pvExplicit + pvTv;
+  let minority = inp.minority_interest || 0;
+  if (inp.minority_share != null) {
+    minority = Math.max((ev - inp.net_debt + (inp.associates || 0)) * inp.minority_share, 0);
+  }
+  const equity = ev - inp.net_debt - minority + (inp.associates || 0);
+  const perShare = equity / inp.shares;
+  return { rows, pvExplicit, pvTv, ev, minority, equity, perShare, termShare: ev ? pvTv / ev : 0 };
+}
+
+const fmt = (v, d = 1) => Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—";
+const fmtPct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
+
+const sG1 = document.getElementById("s-g1");
+const sGt = document.getElementById("s-gt");
+const sWacc = document.getElementById("s-wacc");
+const sBase = document.getElementById("s-base");
+const resetBtn = document.getElementById("reset-btn");
+
+const baseMin = Math.max(1, Math.round(D.base_fcf * 0.5));
+const baseMax = Math.max(baseMin + 10, Math.round(D.base_fcf * 1.8));
+sBase.min = baseMin;
+sBase.max = baseMax;
+sBase.step = Math.max(0.5, Math.round((baseMax - baseMin) / 80 * 2) / 2);
+document.getElementById("base-min").textContent = `${baseMin} מ' ₪`;
+document.getElementById("base-max").textContent = `${baseMax} מ' ₪`;
+document.getElementById("as-of").textContent = DATA.as_of;
+document.getElementById("px-val").textContent = DATA.price != null ? `₪${fmt(DATA.price, 2)}` : "—";
+document.getElementById("g1-lbl").textContent = D.fade_all ? "צמיחה התחלתית (שנה 1)" : "צמיחה בשנים 1–5";
+
+function initSliders() {
+  sG1.value = (D.stage1_growth * 100).toFixed(1);
+  sGt.value = (D.terminal_growth * 100).toFixed(2);
+  sWacc.value = (D.wacc * 100).toFixed(2);
+  sBase.value = D.base_fcf.toFixed(1);
+  update();
+}
+
+function update() {
+  const g1 = parseFloat(sG1.value) / 100;
+  const gt = parseFloat(sGt.value) / 100;
+  const wacc = parseFloat(sWacc.value) / 100;
+  const baseFcf = parseFloat(sBase.value);
+
+  document.getElementById("g1-out").textContent = fmtPct(g1, 1);
+  document.getElementById("gt-out").textContent = fmtPct(gt, 2);
+  document.getElementById("wacc-out").textContent = fmtPct(wacc, 2);
+  document.getElementById("base-out").textContent = `${fmt(baseFcf, 1)} מ' ₪`;
+
+  const dirty = Math.abs(g1 - D.stage1_growth) > 1e-4 || Math.abs(gt - D.terminal_growth) > 1e-4 || Math.abs(wacc - D.wacc) > 1e-4 || Math.abs(baseFcf - D.base_fcf) > 0.2;
+  resetBtn.classList.toggle("show", dirty);
+
+  const inp = { ...D, stage1_growth: g1, terminal_growth: gt, base_fcf: baseFcf };
+  const res = runDcf(inp, wacc);
+  if (!res) {
+    document.getElementById("fv-val").textContent = "WACC ≤ g";
+    document.getElementById("ev-val").textContent = "—";
+    document.getElementById("gap-pill").textContent = "היוון חייב לעלות על צמיחה";
+    document.getElementById("gap-pill").className = "pill warn";
+    return;
+  }
+
+  document.getElementById("fv-val").textContent = res.perShare > 0 ? `₪${fmt(res.perShare, 1)}` : "לא חיובי";
+  document.getElementById("ev-val").textContent = `₪${fmt(res.ev, 0)} מ'`;
+
+  const pill = document.getElementById("gap-pill");
+  if (DATA.price && DATA.price > 0 && res.perShare > 0) {
+    const gap = (res.perShare / DATA.price - 1) * 100;
+    pill.textContent = `${gap >= 0 ? "+" : ""}${gap.toFixed(1)}% מול השוק`;
+    pill.className = "pill " + (gap >= 15 ? "good" : gap <= -15 ? "bad" : "neutral");
+  } else {
+    pill.textContent = "מודל, לא יעד מחיר";
+    pill.className = "pill neutral";
+  }
+
+  document.getElementById("path-sub").textContent = D.fade_all
+    ? `דועכת הדרגתית משנה 1 ל-${fmtPct(gt, 2)}`
+    : `קבועה בשנים 1–5, דועכת ל-${fmtPct(gt, 2)}`;
+
+  const maxAbs = Math.max(...res.rows.map((r) => Math.abs(r.growth)), 0.04);
+  document.getElementById("ggrid").innerHTML = res.rows.map((r) => {
+    const h = Math.max(3, Math.round((Math.abs(r.growth) / maxAbs) * 38));
+    return `<div class="gcol" title="${r.year}: תזרים ${fmt(r.fcf, 1)} מ' ₪">
+      <div class="gtrack"><div class="gbar${r.growth < 0 ? " neg" : ""}" style="height:${h}px"></div></div>
+      <span class="gval">${fmtPct(r.growth, 1)}</span>
+      <span class="gyr">${r.year}</span>
+    </div>`;
+  }).join("");
+
+  const bridgeRows = [
+    ["ערך נוכחי של 10 שנות תחזית", fmt(res.pvExplicit, 1)],
+    [`ערך נוכחי של הערך הטרמינלי (${Math.round(res.termShare * 100)}%)`, fmt(res.pvTv, 1)],
+    ["שווי פעילות (EV)", fmt(res.ev, 1)],
+    [D.net_debt < 0 ? "תוספת מזומן נטו" : "פחות חוב נטו", fmt(-D.net_debt, 1)],
+  ];
+  if (res.minority > 0.05) bridgeRows.push(["פחות זכויות מיעוט", fmt(-res.minority, 1)]);
+  if ((D.associates || 0) > 0.05) bridgeRows.push(["ועוד חברות כלולות", fmt(D.associates, 1)]);
+  bridgeRows.push(["שווי הון עצמי", fmt(res.equity, 1)]);
+  bridgeRows.push(["מספר מניות מדולל (מיליון)", fmt(D.shares, 2)]);
+
+  document.getElementById("bridge").innerHTML =
+    bridgeRows.map(([k, v]) => `<div class="bridge-r"><span>${k}</span><span class="num">${v}</span></div>`).join("") +
+    `<div class="bridge-r tot"><span>שווי הוגן למניה</span><span class="num">${res.perShare > 0 ? "₪" + fmt(res.perShare, 2) : "לא מחושב"}</span></div>`;
+}
+
+if (Array.isArray(DATA.events) && DATA.events.length > 0) {
+  document.getElementById("events-card").style.display = "";
+  document.getElementById("events-title").textContent = `אירועים עסקיים מחוץ למודל (${DATA.events.length})`;
+  document.getElementById("events-list").innerHTML = DATA.events.map((ev) => {
+    const d = (ev.date || "").split("-").reverse().join(".");
+    return `<div class="ev-r">
+      <div><span class="ev-tag">${ev.category_label}</span><a class="ev-link" href="${ev.url}" target="_blank" rel="noreferrer">${ev.title}</a></div>
+      <span class="ev-date num">${d}</span>
+    </div>`;
+  }).join("");
+}
+
+[sG1, sGt, sWacc, sBase].forEach((el) => el.addEventListener("input", update));
+resetBtn.addEventListener("click", initSliders);
+initSliders();
+</script>
+</body>
+</html>
